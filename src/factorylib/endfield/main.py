@@ -712,11 +712,9 @@ def main() -> None:
         std_equilibrium(60 * Equiranite + 60 * Equiprium, 30 * Lucidolite)
         std_equilibrium(30 * Luminarite + 30 * Turbidarite, 12 * HeavyXiranite)
         std_equilibrium(60 * LCuprium + 60 * TCuprium, 30 * Hetonite)
-        std_sg_transmute(
-            60 * Lucidolite, 60 * CleanLucidoliteGas, integer_inputs=6 * Xiragen
-        )
-        std_sg_transmute(60 * Equiprium, 30 * EquipriumGas, integer_inputs=6 * Xiragen)
-        std_sg_transmute(60 * Equiranite, 30 * Equiragen, integer_inputs=6 * Xiragen)
+        std_sg_transmute_pair(60 * Lucidolite, 60 * CleanLucidoliteGas)
+        std_sg_transmute_pair(60 * Equiprium, 30 * EquipriumGas)
+        std_sg_transmute_pair(60 * Equiranite, 30 * Equiragen)
         std_purify(
             60 * TurbidLucidoliteGas + 60 * SeparatorCore, 60 * CleanLucidoliteGas
         )
