@@ -657,14 +657,14 @@ def main() -> None:
         std_sell(XiraniteChubbyLung, 100 * WulingStockBill + 10 * BlueCert)
         std_sell(HeavyXiraniteChubbyLung, 200 * WulingStockBill + 20 * BlueCert)
     if is_1p7:
-        # Forge of Luminance arrays. A field is 5x5 = 25 belt cells and
-        # pulses every 10s; every belt item crosses it once, so a 20%/forge
-        # field converts 25 * 20% / 10s = 30 items/min per forge. Stacked
-        # fields are 20/40/60/100%, so a 4-stack (100%) gets 150/min from 4
-        # forges (37.5 each), better than the linear 30 each of 1-3 stacks.
-        # Assumes unconverted items are filtered and recirculated, space is
-        # not penalized, and an L+T overlap field is a pure E-Array (1L+1T
-        # = 40%, 2L+2T = 80%, both 30/min per forge).
+        # Forge of Luminance arrays. Layout compromise (issue #21): each
+        # field has 2 belts passing through it, 5 cells each, so every item
+        # gets exactly one transmute chance and one activation (6 Xiragen/min
+        # per forge) buys 2 belts = 60 items/min of throughput. Capacity is
+        # the expected converted items/min = 60 * chance. Stacked fields give
+        # 20/40/60/100%: 1 forge = 12/min, 4-stack = 60/min (15 per forge),
+        # E-Array (1L+1T, 40%) = 24/min per pair. Unconverted items are
+        # assumed filtered and recirculated; space beyond that isn't penalized.
         LArray = Material(name="L-Array Capacity", unit=PMIN, tags=VIRTUAL)
         TArray = Material(name="T-Array Capacity", unit=PMIN, tags=VIRTUAL)
         EArray = Material(name="E-Array Capacity", unit=PMIN, tags=VIRTUAL)
@@ -687,11 +687,11 @@ def main() -> None:
         EquipriumGas = std_gas("Equiprium Gas")
         Equiragen = std_gas("Equiragen")
         std_luminance = std_building("Forge of Luminance", 0)
-        std_luminance(6 * Xiragen, 30 * LArray, integer_only=True)
-        std_luminance(24 * Xiragen, 150 * LArray, integer_only=True)
-        std_luminance(6 * Xiragen, 30 * TArray, integer_only=True)
-        std_luminance(24 * Xiragen, 150 * TArray, integer_only=True)
-        std_luminance(12 * Xiragen, 60 * EArray, integer_only=True)
+        std_luminance(6 * Xiragen, 12 * LArray, integer_only=True)
+        std_luminance(24 * Xiragen, 60 * LArray, integer_only=True)
+        std_luminance(6 * Xiragen, 12 * TArray, integer_only=True)
+        std_luminance(24 * Xiragen, 60 * TArray, integer_only=True)
+        std_luminance(12 * Xiragen, 24 * EArray, integer_only=True)
         std_convert = std_building("Array Conversion", 0)
         std_convert(30 * Xiranite + 30 * LArray, 30 * Luminarite)
         std_convert(30 * Cuprium + 30 * LArray, 30 * LCuprium)

@@ -224,14 +224,14 @@ def test_game_version_1p7_sellable_golden_objective(capsys):
     """1.7: bigger Xiragen/Cuprium supply, 16 Forges of the Sky, plus the
     Forge of Luminance array / Forge of Equilibrium formulas."""
     output = _run_main(["-V", "1.7", "-t", "sellable"], capsys)
-    assert _extract_score(output) == pytest.approx(4282.76726375)
+    assert _extract_score(output) == pytest.approx(3580.033855078126)
     # HC Wuling Battery is now the power source of choice.
     assert "multiples of Thermal Bank: 1.5/min HC Wuling Battery" in output
 
 
 def test_game_version_1p7_mixed_golden_objective(capsys):
     baseline = _extract_score(_run_main(["-V", "1.7", "-t", "mixed"], capsys))
-    assert baseline == pytest.approx(19896.695670072902)
+    assert baseline == pytest.approx(19717.5393048064)
 
 
 def test_game_version_1p7_is_strictly_better_than_1p4(capsys):
