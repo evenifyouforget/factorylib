@@ -800,6 +800,14 @@ def main() -> None:
         # pp_nonzero(CupriumPart, 0.5, 100)
         pp_nonzero(HetonitePart, 0.5, 100)
         pp_nonzero(PyrrolitePart, 1, 500)
+        if is_1p7:
+            # 1.7 delivery quotas: a normal amount is 40k/day each
+            for quota_material in (
+                CuPKGLuminariteComponent,
+                CuPKGHeavyIC,
+                LucidoliteEnergyBrick,
+            ):
+                pp_nonzero(quota_material, 40000 / 1440, 100)
         # pp_nonzero(LiquidXiranite, 15, 200)
         # pp_nonzero(LiquidHeavyXiranite, 0.5, 100)
         # no need to model delivery jobs

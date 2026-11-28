@@ -231,7 +231,7 @@ def test_game_version_1p7_sellable_golden_objective(capsys):
 
 def test_game_version_1p7_mixed_golden_objective(capsys):
     baseline = _extract_score(_run_main(["-V", "1.7", "-t", "mixed"], capsys))
-    assert baseline == pytest.approx(19717.5393048064)
+    assert baseline == pytest.approx(19765.229412097706)
 
 
 def test_game_version_1p7_is_strictly_better_than_1p4(capsys):
