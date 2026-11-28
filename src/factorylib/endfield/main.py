@@ -10,6 +10,14 @@ from factorylib.report import print_report
 
 NO_EVENT = "none"
 CHUBBY_LUNG_EVENT = "chubby-lung"
+GAME_1P4 = "1.4"
+GAME_1P7 = "1.7"
+
+# 1.7 "old dam area" resource nodes, added on top of the 1.4 supply defaults
+# (5x10 + 5x20 Xiragen, 3x10 + 1x20 Cuprium Ore, items/min).
+_1P7_EXTRA_XIRAGEN = 5 * 10 + 5 * 20
+_1P7_EXTRA_CUPRIUM_ORE = 3 * 10 + 1 * 20
+_DEFAULT_FORGES = {GAME_1P4: 12, GAME_1P7: 16}
 
 
 def optimize(
@@ -74,8 +82,11 @@ def main() -> None:
         "-C",
         "--cuprium-ore",
         type=float,
-        default=420.0,
-        help="Cuprium Ore supply, in items/min",
+        default=None,
+        help=(
+            "Cuprium Ore supply, in items/min (default 420; 470 for "
+            "--game-version 1.7, which adds the old dam area's nodes)"
+        ),
     )
     parser.add_argument(
         "-I",
@@ -88,8 +99,11 @@ def main() -> None:
         "-X",
         "--xiragen",
         type=float,
-        default=100.0,
-        help="Xiragen supply, in items/min",
+        default=None,
+        help=(
+            "Xiragen supply, in items/min (default 100; 250 for "
+            "--game-version 1.7, which adds the old dam area's nodes)"
+        ),
     )
     parser.add_argument(
         "-T",
@@ -121,10 +135,11 @@ def main() -> None:
         "-M",
         "--max-forges",
         type=int,
-        default=12,
+        default=None,
         help=(
             "Number of Forge of the Sky buildings, split (as an integer "
-            "choice) between its competing recipes."
+            "choice) between its competing recipes (default 12; 16 for "
+            "--game-version 1.7)."
         ),
     )
     parser.add_argument(
@@ -144,6 +159,18 @@ def main() -> None:
         "current event's currency is called.",
     )
     parser.add_argument(
+        "-V",
+        "--game-version",
+        choices=[GAME_1P4, GAME_1P7],
+        default=GAME_1P4,
+        help=(
+            "Which game version's economy to model. 1.7 raises the default "
+            "Xiragen/Cuprium Ore supply and Forge of the Sky limit, and adds "
+            "the Forge of Luminance arrays, Forge of Equilibrium, Lucidolite "
+            "chain and HC Wuling Battery."
+        ),
+    )
+    parser.add_argument(
         "-E",
         "--event",
         choices=[NO_EVENT, CHUBBY_LUNG_EVENT],
@@ -158,6 +185,13 @@ def main() -> None:
         help="'-t mixed' only: W target for the Prosperity Points excess-power goal.",
     )
     args = parser.parse_args()
+    is_1p7 = args.game_version == GAME_1P7
+    if args.cuprium_ore is None:
+        args.cuprium_ore = 420.0 + (_1P7_EXTRA_CUPRIUM_ORE if is_1p7 else 0)
+    if args.xiragen is None:
+        args.xiragen = 100.0 + (_1P7_EXTRA_XIRAGEN if is_1p7 else 0)
+    if args.max_forges is None:
+        args.max_forges = _DEFAULT_FORGES[args.game_version]
     PMIN = "/min"
     goal_material = WulingStockBill = Material(name="$", unit=PMIN, tags=VIRTUAL)
     BlueCert = Material(name="bc", unit=PMIN, tags=VIRTUAL)
@@ -622,6 +656,76 @@ def main() -> None:
     if args.event == CHUBBY_LUNG_EVENT:
         std_sell(XiraniteChubbyLung, 100 * WulingStockBill + 10 * BlueCert)
         std_sell(HeavyXiraniteChubbyLung, 200 * WulingStockBill + 20 * BlueCert)
+    if is_1p7:
+        # Forge of Luminance arrays. A field is 5x5 = 25 belt cells and
+        # pulses every 10s; every belt item crosses it once, so a 20%/forge
+        # field converts 25 * 20% / 10s = 30 items/min per forge. Stacked
+        # fields are 20/40/60/100%, so a 4-stack (100%) gets 150/min from 4
+        # forges (37.5 each), better than the linear 30 each of 1-3 stacks.
+        # Assumes unconverted items are filtered and recirculated, space is
+        # not penalized, and an L+T overlap field is a pure E-Array (1L+1T
+        # = 40%, 2L+2T = 80%, both 30/min per forge).
+        LArray = Material(name="L-Array Capacity", unit=PMIN, tags=VIRTUAL)
+        TArray = Material(name="T-Array Capacity", unit=PMIN, tags=VIRTUAL)
+        EArray = Material(name="E-Array Capacity", unit=PMIN, tags=VIRTUAL)
+        Luminarite = std_solid("Luminarite")
+        Turbidarite = std_solid("Turbidarite")
+        Equiranite = std_solid("Equiranite")
+        LCuprium = std_solid("L-Cuprium")
+        TCuprium = std_solid("T-Cuprium")
+        Equiprium = std_solid("Equiprium")
+        LCupriumPart = std_solid("L-Cuprium Part")
+        TCupriumPart = std_solid("T-Cuprium Part")
+        Lucidolite = std_solid("Lucidolite")
+        LucidolitePart = std_solid("Lucidolite Part")
+        CuPKGLuminariteComponent = std_solid("CuPKG Luminarite Component")
+        CuPKGHeavyIC = std_solid("CuPKG Heavy IC")
+        LucidoliteEnergyBrick = std_solid("Lucidolite Energy Brick")
+        HCWulingBattery = std_solid("HC Wuling Battery")
+        CleanLucidoliteGas = std_gas("Clean Lucidolite Gas")
+        TurbidLucidoliteGas = std_gas("Turbid Lucidolite Gas")
+        EquipriumGas = std_gas("Equiprium Gas")
+        Equiragen = std_gas("Equiragen")
+        std_luminance = std_building("Forge of Luminance", 0)
+        std_luminance(6 * Xiragen, 30 * LArray, integer_only=True)
+        std_luminance(24 * Xiragen, 150 * LArray, integer_only=True)
+        std_luminance(6 * Xiragen, 30 * TArray, integer_only=True)
+        std_luminance(24 * Xiragen, 150 * TArray, integer_only=True)
+        std_luminance(12 * Xiragen, 60 * EArray, integer_only=True)
+        std_convert = std_building("Array Conversion", 0)
+        std_convert(30 * Xiranite + 30 * LArray, 30 * Luminarite)
+        std_convert(30 * Cuprium + 30 * LArray, 30 * LCuprium)
+        std_convert(30 * Xiranite + 30 * TArray, 30 * Turbidarite)
+        std_convert(30 * Cuprium + 30 * TArray, 30 * TCuprium)
+        std_convert(30 * Xiranite + 30 * EArray, 30 * Equiranite)
+        std_convert(30 * Cuprium + 30 * EArray, 30 * Equiprium)
+        std_fit(30 * LCuprium, 30 * LCupriumPart)
+        std_fit(30 * TCuprium, 30 * TCupriumPart)
+        std_fit(30 * Lucidolite, 30 * LucidolitePart)
+        std_pack(60 * LCupriumPart + 30 * Luminarite, 30 * CuPKGLuminariteComponent)
+        std_pack(90 * TCupriumPart + 12 * HeavyXiranite, 30 * CuPKGHeavyIC)
+        std_pack(
+            30 * LucidolitePart + 30 * DenseOriginiumPowder, 30 * LucidoliteEnergyBrick
+        )
+        std_pack(30 * Equiranite + 120 * DenseOriginiumPowder, 6 * HCWulingBattery)
+        std_equilibrium = std_building("Forge of Equilibrium", 50)
+        std_equilibrium(60 * Equiranite + 60 * Equiprium, 30 * Lucidolite)
+        std_equilibrium(30 * Luminarite + 30 * Turbidarite, 12 * HeavyXiranite)
+        std_equilibrium(60 * LCuprium + 60 * TCuprium, 30 * Hetonite)
+        std_sg_transmute(
+            60 * Lucidolite, 60 * CleanLucidoliteGas, integer_inputs=6 * Xiragen
+        )
+        std_sg_transmute(60 * Equiprium, 30 * EquipriumGas, integer_inputs=6 * Xiragen)
+        std_sg_transmute(60 * Equiranite, 30 * Equiragen, integer_inputs=6 * Xiragen)
+        std_purify(
+            60 * TurbidLucidoliteGas + 60 * SeparatorCore, 60 * CleanLucidoliteGas
+        )
+        # 50/50 roll between clean and turbid output, modeled as its average
+        std_gas_reactor(
+            30 * EquipriumGas + 30 * Equiragen,
+            30 * CleanLucidoliteGas + 30 * TurbidLucidoliteGas,
+        )
+        std_thermal(1.5 * HCWulingBattery, 6400 * Watt)
     std_test_area = std_building("Test Area Purification Node", 0)
     std_test_area(
         30 * Sewage, XirconEffluent, max_multiples=args.test_area_max_multiples

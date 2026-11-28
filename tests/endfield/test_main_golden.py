@@ -218,3 +218,46 @@ def test_chubby_lung_event_mixed(capsys):
         )
     )
     assert baseline == pytest.approx(28855.23972607676)
+
+
+def test_game_version_1p7_sellable_golden_objective(capsys):
+    """1.7: bigger Xiragen/Cuprium supply, 16 Forges of the Sky, plus the
+    Forge of Luminance array / Forge of Equilibrium formulas."""
+    output = _run_main(["-V", "1.7", "-t", "sellable"], capsys)
+    assert _extract_score(output) == pytest.approx(4282.76726375)
+    # HC Wuling Battery is now the power source of choice.
+    assert "multiples of Thermal Bank: 1.5/min HC Wuling Battery" in output
+
+
+def test_game_version_1p7_mixed_golden_objective(capsys):
+    baseline = _extract_score(_run_main(["-V", "1.7", "-t", "mixed"], capsys))
+    assert baseline == pytest.approx(19896.695670072902)
+
+
+def test_game_version_1p7_is_strictly_better_than_1p4(capsys):
+    """1.7's defaults only add supply, forges and recipes, never remove."""
+    v14 = _extract_score(_run_main(["-t", "sellable"], capsys))
+    v17 = _extract_score(_run_main(["-V", "1.7", "-t", "sellable"], capsys))
+    assert v17 > v14
+
+
+def test_game_version_1p7_supply_defaults_are_overridable(capsys):
+    """Explicit supply/forge args win over the per-version defaults, so
+    1.7's recipes can be run with 1.4's old supply."""
+    output = _run_main(
+        [
+            "-V",
+            "1.7",
+            "-t",
+            "sellable",
+            "--xiragen",
+            "100",
+            "--cuprium-ore",
+            "420",
+            "--max-forges",
+            "12",
+        ],
+        capsys,
+    )
+    full = _extract_score(_run_main(["-V", "1.7", "-t", "sellable"], capsys))
+    assert _extract_score(output) < full
