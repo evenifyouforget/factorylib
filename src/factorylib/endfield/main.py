@@ -172,6 +172,12 @@ def main() -> None:
         action="store_true",
         help="Enable the North Wuling Exclusion Zone Rebuilding goal from 1.7 (30/min CuPKG Luminarite Component, 30/min CuPKG Heavy IC, 60/min Lucidolite Energy Brick)"
     )
+    parser.add_argument(
+        "-d",
+        "--enable-sellable-diversity-penalty",
+        action="store_true",
+        help="Limit the amount that a sellable can sell at full price, as a fraction of the dollar goal"
+    )
     args = parser.parse_args()
     PMIN = "/min"
     goal_material = WulingStockBill = Material(name="$", unit=PMIN, tags=VIRTUAL)
@@ -649,7 +655,20 @@ def main() -> None:
     std_thermal(1.5 * HCValleyBattery, 1100 * Watt)
     std_thermal(1.5 * LCWulingBattery, 1600 * Watt)
     std_thermal(1.5 * SCWulingBattery, 3200 * Watt)
+
     std_sell = std_building("Sell", 0)
+    if args.enable_sellable_diversity_penalty:
+        std_sell_part = std_sell
+        max_monotype_before_penalty = args.dollar_goal * 0.45
+        def std_sell(sellable, sell_value):
+            base_price_wsb = sell_value.count(WulingStockBill)
+            std_sell_part(sellable, sell_value, max_multiples = max_monotype_before_penalty / base_price_wsb)
+            # Multiple penalty bands
+            for i in range(1, 20):
+                penalty_sell_value = sell_value * 0.8 ** i
+                penalty_max_earned = args.dollar_goal * 0.1
+                std_sell_part(sellable, penalty_sell_value, max_multiples = penalty_max_earned / penalty_sell_value)
+
     std_sell(Xiranite, WulingStockBill)
     std_sell(CupriumPart, WulingStockBill)
     std_sell(SeparatorCore, WulingStockBill)
