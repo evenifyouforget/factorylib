@@ -1,5 +1,4 @@
 import argparse
-from pprint import pp
 
 from numpy import inf
 
@@ -16,12 +15,14 @@ CHUBBY_LUNG_EVENT = "chubby-lung"
 LUMINANCE_BELTS_PER_ARRAY = 5
 LUMINANCE_CELLS_PER_BELT = 5
 
+
 def calculate_array_efficiency() -> tuple[list[float | None], list[float | None]]:
     """
     Between every pulse, 5 new items pass in, and 5 oldest items pass out.
     """
     array_efficiency_light_dark = [None, 0.2, 0.4, 0.6, 1.0]
     array_efficiency_eq = [None, None, 0.4, None, 0.8]
+
     def modify_efficiency_by_belts(eff: float | None) -> float | None:
         if eff is None:
             return None
@@ -30,9 +31,13 @@ def calculate_array_efficiency() -> tuple[list[float | None], list[float | None]
             num_hits = (LUMINANCE_CELLS_PER_BELT + phase) // 5
             final_eff += 0.2 * (1 - (1 - eff) ** num_hits)
         return final_eff
-    array_efficiency_light_dark = list(map(modify_efficiency_by_belts, array_efficiency_light_dark))
+
+    array_efficiency_light_dark = list(
+        map(modify_efficiency_by_belts, array_efficiency_light_dark)
+    )
     array_efficiency_eq = list(map(modify_efficiency_by_belts, array_efficiency_eq))
     return array_efficiency_light_dark, array_efficiency_eq
+
 
 def optimize(
     all_materials,
@@ -183,19 +188,22 @@ def main() -> None:
         "-L",
         "--allow-forge-of-luminance",
         action="store_true",
-        help="Enable the Forge of Luminance (needed for all 1.7 deliverables)"
+        help="Enable the Forge of Luminance (needed for all 1.7 deliverables)",
     )
     parser.add_argument(
         "-z",
         "--enable-nwez-rebuilding-goals",
         action="store_true",
-        help="Enable the North Wuling Exclusion Zone Rebuilding goal from 1.7 (30/min CuPKG Luminarite Component, 30/min CuPKG Heavy IC, 60/min Lucidolite Energy Brick)"
+        help="Enable the North Wuling Exclusion Zone Rebuilding goal from 1.7 "
+        "(30/min CuPKG Luminarite Component, 30/min CuPKG Heavy IC, "
+        "60/min Lucidolite Energy Brick)",
     )
     parser.add_argument(
         "-d",
         "--enable-sellable-diversity-penalty",
         action="store_true",
-        help="Limit the amount that a sellable can sell at full price, as a fraction of the dollar goal"
+        help="Limit the amount that a sellable can sell at full price, "
+        "as a fraction of the dollar goal",
     )
     args = parser.parse_args()
     PMIN = "/min"
@@ -368,13 +376,45 @@ def main() -> None:
     XiraniteENV = Material(name="Xiranite ENV", tags=VIRTUAL)
 
     SingleArray = Material(name="Pre-Stack Array", tags=VIRTUAL)
-    TNArrayUntyped = [None] + [Material(name=f"T{i} Array (untyped)", tags=VIRTUAL) for i in range(1, 5)]
-    TNArrayLight = [None] + [Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)]
-    TNArrayDark = [None] + [Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)]
-    TNArrayEq = [None] + [None, Material(name="E-Array T2", tags=VIRTUAL), None, Material(name="E-Array T4", tags=VIRTUAL)]
-    TNBeltLight = [(None if TNArrayLight[i] is None else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)) for i in range(5)]
-    TNBeltDark = [(None if TNArrayDark[i] is None else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)) for i in range(5)]
-    TNBeltEq = [(None if TNArrayEq[i] is None else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)) for i in range(5)]
+    TNArrayUntyped = [None] + [
+        Material(name=f"T{i} Array (untyped)", tags=VIRTUAL) for i in range(1, 5)
+    ]
+    TNArrayLight = [None] + [
+        Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)
+    ]
+    TNArrayDark = [None] + [
+        Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)
+    ]
+    TNArrayEq = [None] + [
+        None,
+        Material(name="E-Array T2", tags=VIRTUAL),
+        None,
+        Material(name="E-Array T4", tags=VIRTUAL),
+    ]
+    TNBeltLight = [
+        (
+            None
+            if TNArrayLight[i] is None
+            else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)
+        )
+        for i in range(5)
+    ]
+    TNBeltDark = [
+        (
+            None
+            if TNArrayDark[i] is None
+            else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)
+        )
+        for i in range(5)
+    ]
+    TNBeltEq = [
+        (
+            None
+            if TNArrayEq[i] is None
+            else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)
+        )
+        for i in range(5)
+    ]
 
     array_efficiency_light_dark, array_efficiency_eq = calculate_array_efficiency()
 
@@ -396,36 +436,47 @@ def main() -> None:
     # Array stacking mechanics + passing belt through array mechanics
     for i in range(1, 5):
         all_recipes.append(
-            Recipe(expression = TNArrayUntyped[i] - SingleArray * i,
-            name=f"Commit to stacking {i}x")
-        )
-        all_recipes.append(
-            Recipe(expression = TNArrayLight[i] - TNArrayUntyped[i],
-            name=f"Commit to typing T{i} as L"
+            Recipe(
+                expression=TNArrayUntyped[i] - SingleArray * i,
+                name=f"Commit to stacking {i}x",
             )
         )
         all_recipes.append(
-            Recipe(expression = TNArrayDark[i] - TNArrayUntyped[i],
-            name=f"Commit to typing T{i} as D"
+            Recipe(
+                expression=TNArrayLight[i] - TNArrayUntyped[i],
+                name=f"Commit to typing T{i} as L",
             )
         )
         all_recipes.append(
-            Recipe(expression = TNBeltLight[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayLight[i],
-                   name=f"Add belt capacity to L-Array T{i}")
+            Recipe(
+                expression=TNArrayDark[i] - TNArrayUntyped[i],
+                name=f"Commit to typing T{i} as D",
+            )
         )
         all_recipes.append(
-            Recipe(expression = TNBeltDark[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayDark[i],
-                   name=f"Add belt capacity to T-Array T{i}")
+            Recipe(
+                expression=TNBeltLight[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayLight[i],
+                name=f"Add belt capacity to L-Array T{i}",
+            )
+        )
+        all_recipes.append(
+            Recipe(
+                expression=TNBeltDark[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayDark[i],
+                name=f"Add belt capacity to T-Array T{i}",
+            )
         )
     for i in range(2, 5, 2):
         all_recipes.append(
-            Recipe(expression = TNArrayEq[i] - TNArrayUntyped[i],
-            name=f"Commit to typing T{i} as E"
+            Recipe(
+                expression=TNArrayEq[i] - TNArrayUntyped[i],
+                name=f"Commit to typing T{i} as E",
             )
         )
         all_recipes.append(
-            Recipe(expression = TNBeltEq[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayEq[i],
-                   name=f"Add belt capacity to E-Array T{i}")
+            Recipe(
+                expression=TNBeltEq[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayEq[i],
+                name=f"Add belt capacity to E-Array T{i}",
+            )
         )
 
     def std_building(building_name, power):
@@ -606,7 +657,9 @@ def main() -> None:
     std_pack(30 * CupriumCanister + 30 * Xiranite, 60 * SeparatorCore)
     std_pack(60 * LCupriumPart + 30 * Luminarite, 30 * CuPKGLuminariteComponent)
     std_pack(90 * TCupriumPart + 12 * HeavyXiranite, 30 * CuPKGHeavyIC)
-    std_pack(30 * LucidolitePart + 30 * DenseOriginiumPowder, 30 * LucidoliteEnergyBrick)
+    std_pack(
+        30 * LucidolitePart + 30 * DenseOriginiumPowder, 30 * LucidoliteEnergyBrick
+    )
     std_pack(30 * Equiranite + 120 * DenseOriginiumPowder, 6 * HCWulingBattery)
     if args.event == CHUBBY_LUNG_EVENT:
         std_pack(120 * CupriumPart + 30 * Xiranite, 30 * ProtoCupriumFrame)
@@ -705,7 +758,8 @@ def main() -> None:
         60 * HetoniteGas + 30 * Xiragen, 30 * PyrroliteGas, integer_inputs=AcridENV
     )
     std_gas_reactor(
-        30 * EquipriumGas + 30 * Equiragen, 30 * CleanLucidoliteGas + 30 * TurbidLucidoliteGas
+        30 * EquipriumGas + 30 * Equiragen,
+        30 * CleanLucidoliteGas + 30 * TurbidLucidoliteGas,
     )
     if args.event == CHUBBY_LUNG_EVENT:
         std_gas_reactor(
@@ -731,67 +785,97 @@ def main() -> None:
 
     if args.allow_forge_of_luminance:
         std_luminance = std_building("Forge of Luminance", 0)
-        std_luminance_bipolar = std_building("Bipolar Forge of Luminance diagonal formation", 0)
-        std_luminance_both = std_building("Bipolar/normal Forge of Luminance diagonal formation", 0)
+        std_luminance_bipolar = std_building(
+            "Bipolar Forge of Luminance diagonal formation", 0
+        )
+        std_luminance_both = std_building(
+            "Bipolar/normal Forge of Luminance diagonal formation", 0
+        )
         std_luminance(6 * Xiragen, SingleArray, integer_only=True)
         # Optimized stacking in diagonal shape
         for i in range(1, 4):
-            std_luminance_bipolar(2 * i * 6 * Xiragen, TNArrayUntyped[2] * 2 + (i - 1) * TNArrayUntyped[4], integer_only=True)
-            std_luminance_both((2 * i + 2) * 6 * Xiragen, TNArrayUntyped[2] + i * TNArrayUntyped[4], integer_only=True)
-            std_luminance_both((2 * i + 4) * 6 * Xiragen, (i + 1) * TNArrayUntyped[4], integer_only=True)
+            std_luminance_bipolar(
+                2 * i * 6 * Xiragen,
+                TNArrayUntyped[2] * 2 + (i - 1) * TNArrayUntyped[4],
+                integer_only=True,
+            )
+            std_luminance_both(
+                (2 * i + 2) * 6 * Xiragen,
+                TNArrayUntyped[2] + i * TNArrayUntyped[4],
+                integer_only=True,
+            )
+            std_luminance_both(
+                (2 * i + 4) * 6 * Xiragen,
+                (i + 1) * TNArrayUntyped[4],
+                integer_only=True,
+            )
         # Illuminate Xiranite/Cuprium
         for i in range(5):
             if TNArrayLight[i] is not None:
                 std_light = std_building(f"T{i} L-Array", 0)
                 std_light(
                     30 * Xiranite,
-                    30 * Xiranite + 30 * array_efficiency_light_dark[i] * (Luminarite - Xiranite),
-                    integer_inputs=TNBeltLight[i]
-                    )
+                    30 * Xiranite
+                    + 30 * array_efficiency_light_dark[i] * (Luminarite - Xiranite),
+                    integer_inputs=TNBeltLight[i],
+                )
                 std_light(
                     30 * Cuprium,
-                    30 * Cuprium + 30 * array_efficiency_light_dark[i] * (LCuprium - Cuprium),
-                    integer_inputs=TNBeltLight[i]
-                    )
+                    30 * Cuprium
+                    + 30 * array_efficiency_light_dark[i] * (LCuprium - Cuprium),
+                    integer_inputs=TNBeltLight[i],
+                )
             if TNArrayDark[i] is not None:
                 std_dark = std_building(f"T{i} T-Array", 0)
                 std_dark(
                     30 * Xiranite,
-                    30 * Xiranite + 30 * array_efficiency_light_dark[i] * (Turbidarite - Xiranite),
-                    integer_inputs=TNBeltDark[i]
-                    )
+                    30 * Xiranite
+                    + 30 * array_efficiency_light_dark[i] * (Turbidarite - Xiranite),
+                    integer_inputs=TNBeltDark[i],
+                )
                 std_dark(
                     30 * Cuprium,
-                    30 * Cuprium + 30 * array_efficiency_light_dark[i] * (TCuprium - Cuprium),
-                    integer_inputs=TNBeltDark[i]
-                    )
+                    30 * Cuprium
+                    + 30 * array_efficiency_light_dark[i] * (TCuprium - Cuprium),
+                    integer_inputs=TNBeltDark[i],
+                )
             if TNArrayEq[i] is not None:
                 std_eq = std_building(f"T{i} E-Array", 0)
                 std_eq(
                     30 * Xiranite,
-                    30 * Xiranite + 30 * array_efficiency_eq[i] * (Equiranite - Xiranite),
-                    integer_inputs=TNBeltEq[i]
-                    )
+                    30 * Xiranite
+                    + 30 * array_efficiency_eq[i] * (Equiranite - Xiranite),
+                    integer_inputs=TNBeltEq[i],
+                )
                 std_eq(
                     30 * Cuprium,
                     30 * Cuprium + 30 * array_efficiency_eq[i] * (Equiprium - Cuprium),
-                    integer_inputs=TNBeltEq[i]
-                    )
+                    integer_inputs=TNBeltEq[i],
+                )
 
     std_sell = std_building("Sell", 0)
     if args.enable_sellable_diversity_penalty:
         std_sell_part = std_sell
         max_monotype_before_penalty = args.dollar_goal * 0.45
+
         def std_sell(sellable, sell_value):
             base_price_wsb = sell_value.count(WulingStockBill)
-            std_sell_part(sellable, sell_value, max_multiples = max_monotype_before_penalty / base_price_wsb)
+            std_sell_part(
+                sellable,
+                sell_value,
+                max_multiples=max_monotype_before_penalty / base_price_wsb,
+            )
             # Multiple penalty bands
             for i in range(1, 20):
-                penalty_mul = 0.8 ** i
+                penalty_mul = 0.8**i
                 penalty_sell_value = sell_value * penalty_mul
                 penalty_sell_wsb = base_price_wsb * penalty_mul
                 penalty_max_earned = args.dollar_goal * 0.1
-                std_sell_part(sellable, penalty_sell_value, max_multiples = penalty_max_earned / penalty_sell_wsb)
+                std_sell_part(
+                    sellable,
+                    penalty_sell_value,
+                    max_multiples=penalty_max_earned / penalty_sell_wsb,
+                )
 
     std_sell(Xiranite, WulingStockBill)
     std_sell(CupriumPart, WulingStockBill)
@@ -876,7 +960,9 @@ def main() -> None:
                     max_multiples=1,
                 )
 
-        def pp_nonzero_with_limit(target_mat, mat_normal_amount, mat_limit_amount, pp_worth):
+        def pp_nonzero_with_limit(
+            target_mat, mat_normal_amount, mat_limit_amount, pp_worth
+        ):
             pp_limit(target_mat, mat_normal_amount, pp_worth * 0.8)
             pp_limit(target_mat, mat_limit_amount - mat_normal_amount, pp_worth * 0.2)
 
@@ -914,9 +1000,18 @@ def main() -> None:
         # single planting loop (30/min), or sandleaf + sandleaf powder +
         # carbon + carbon powder gives you 4 different solids
         if args.enable_nwez_rebuilding_goals:
-            std_rebuild = std_building("North Wuling EZ Rebuilding: Deliver to Depot", 0)
-            RebuildingPoint = Material(name=f"North Wuling EZ Rebuilding Point", unit=PMIN, tags=VIRTUAL)
-            std_rebuild(30 * CuPKGLuminariteComponent + 30 * CuPKGHeavyIC + 60 * LucidoliteEnergyBrick, 20 * RebuildingPoint)
+            std_rebuild = std_building(
+                "North Wuling EZ Rebuilding: Deliver to Depot", 0
+            )
+            RebuildingPoint = Material(
+                name="North Wuling EZ Rebuilding Point", unit=PMIN, tags=VIRTUAL
+            )
+            std_rebuild(
+                30 * CuPKGLuminariteComponent
+                + 30 * CuPKGHeavyIC
+                + 60 * LucidoliteEnergyBrick,
+                20 * RebuildingPoint,
+            )
             pp_nonzero_with_limit(RebuildingPoint, 15, 20, 200)
     optimize(
         set(),
