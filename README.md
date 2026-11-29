@@ -20,6 +20,7 @@ pip install -e ".[dev]"
 To run the linter on all files, which may cause some files to change:
 
 ```sh
+uv pip install prek
 uv run prek run --all-files
 ```
 
