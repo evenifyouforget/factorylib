@@ -713,8 +713,8 @@ def main() -> None:
 
     if args.allow_forge_of_luminance:
         std_luminance = std_building("Forge of Luminance", 0)
-        std_luminance_bipolar = std_building("Bipolar Forge of Luminance formation", 0)
-        std_luminance_both = std_building("Bipolar/normal Forge of Luminance formation", 0)
+        std_luminance_bipolar = std_building("Bipolar Forge of Luminance diagonal formation", 0)
+        std_luminance_both = std_building("Bipolar/normal Forge of Luminance diagonal formation", 0)
         std_luminance(6 * Xiragen, SingleArray, integer_only=True)
         # Optimized stacking in diagonal shape
         for i in range(1, 4):
