@@ -711,6 +711,17 @@ def main() -> None:
     std_thermal(1.5 * SCWulingBattery, 3200 * Watt)
     std_thermal(1.5 * HCWulingBattery, 6400 * Watt)
 
+    if args.allow_forge_of_luminance:
+        std_luminance = std_building("Forge of Luminance", 0)
+        std_luminance_bipolar = std_building("Bipolar Forge of Luminance formation", 0)
+        std_luminance_both = std_building("Bipolar/normal Forge of Luminance formation", 0)
+        std_luminance(6 * Xiragen, SingleArray, integer_only=True)
+        # Optimized stacking in diagonal shape
+        for i in range(1, 4):
+            std_luminance_bipolar(2 * i * 6 Xiragen, TNArrayUntyped[2] * 2 + (i - 1) * TNArrayUntyped[4])
+            std_luminance_both((2 * i + 2) * 6 * Xiragen, TNArrayUntyped[2] + i * TNArrayUntyped[4])
+            std_luminance_both((2 * i + 4) * 6 * Xiragen, (i + 1) * TNArrayUntyped[4])
+
     std_sell = std_building("Sell", 0)
     if args.enable_sellable_diversity_penalty:
         std_sell_part = std_sell
