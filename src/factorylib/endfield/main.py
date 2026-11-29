@@ -1,4 +1,5 @@
 import argparse
+from pprint import pp
 
 from numpy import inf
 
@@ -14,6 +15,24 @@ CHUBBY_LUNG_EVENT = "chubby-lung"
 # Affects efficiency of Forge of Luminance
 LUMINANCE_BELTS_PER_ARRAY = 2
 LUMINANCE_CELLS_PER_BELT = 5
+
+def calculate_array_efficiency() -> tuple[list[float | None], list[float | None]]:
+    """
+    Between every pulse, 5 new items pass in, and 5 oldest items pass out.
+    """
+    array_efficiency_light_dark = [None, 0.2, 0.4, 0.6, 1.0]
+    array_efficiency_eq = [None, None, 0.4, None, 0.8]
+    def modify_efficiency_by_belts(eff: float | None) -> float | None:
+        if eff is None:
+            return None
+        final_eff = 0
+        for phase in range(5):
+            num_hits = (LUMINANCE_CELLS_PER_BELT + phase) // 5
+            final_eff += 0.2 * (1 - (1 - eff) ** num_hits)
+        return final_eff
+    array_efficiency_light_dark = list(map(modify_efficiency_by_belts, array_efficiency_light_dark))
+    array_efficiency_eq = list(map(modify_efficiency_by_belts, array_efficiency_eq))
+    return array_efficiency_light_dark, array_efficiency_eq
 
 def optimize(
     all_materials,
@@ -335,6 +354,11 @@ def main() -> None:
     TNArrayLight = [None] + [Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)]
     TNArrayDark = [None] + [Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)]
     TNArrayEq = [None] + [None, Material(name="E-Array T2", tags=VIRTUAL), None, Material(name="E-Array T4", tags=VIRTUAL)]
+    TNBeltLight = [(None if TNArrayLight[i] is None else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)) for i in range(5)]
+    TNBeltDark = [(None if TNArrayDark[i] is None else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)) for i in range(5)]
+    TNBeltEq = [(None if TNArrayEq[i] is None else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)) for i in range(5)]
+
+    array_efficiency_light_dark, array_efficiency_eq = calculate_array_efficiency()
 
     all_recipes = []
     all_recipes.append(
@@ -351,7 +375,7 @@ def main() -> None:
         )
     )
 
-    # Array stacking mechanics
+    # Array stacking mechanics + passing belt through array mechanics
     for i in range(1, 5):
         all_recipes.append(
             Recipe(expression = TNArrayUntyped[i] - SingleArray * i,
@@ -367,11 +391,23 @@ def main() -> None:
             name=f"Commit to typing T{i} as D"
             )
         )
+        all_recipes.append(
+            Recipe(expression = TNBeltLight[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayLight[i],
+                   name=f"Add belt capacity to L-Array T{i}")
+        )
+        all_recipes.append(
+            Recipe(expression = TNBeltDark[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayDark[i],
+                   name=f"Add belt capacity to T-Array T{i}")
+        )
     for i in range(2, 5, 2):
         all_recipes.append(
             Recipe(expression = TNArrayEq[i] - TNArrayUntyped[i],
             name=f"Commit to typing T{i} as E"
             )
+        )
+        all_recipes.append(
+            Recipe(expression = TNBeltEq[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayEq[i],
+                   name=f"Add belt capacity to E-Array T{i}")
         )
 
     def std_building(building_name, power):
@@ -736,6 +772,25 @@ def main() -> None:
                     pp_worth / N_SEGMENTS * PerformancePoint,
                     max_multiples=1,
                 )
+
+        def pp_limit(target_mat, mat_limit_amount, pp_worth):
+            std_pt = std_building(f"Award Points For {target_mat}", 0)
+            # N segments with same output but different input
+            # smallest input one is the best and will be taken first
+            N_SEGMENTS = 50
+            R = 1.1
+            in_amounts = [R**i for i in range(N_SEGMENTS)]
+            mul = mat_limit_amount / sum(in_amounts)
+            for i in range(N_SEGMENTS):
+                std_pt(
+                    mul * in_amounts[i] * target_mat,
+                    pp_worth / N_SEGMENTS * PerformancePoint,
+                    max_multiples=1,
+                )
+
+        def pp_nonzero_with_limit(target_mat, mat_normal_amount, mat_limit_amount, pp_worth):
+            pp_limit(target_mat, mat_normal_amount, pp_worth * 0.8)
+            pp_limit(target_mat, mat_limit_amount - mat_normal_amount, pp_worth * 0.2)
 
         CraftingPoint = []
         for i in range(4):
