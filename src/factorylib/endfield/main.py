@@ -11,6 +11,9 @@ from factorylib.report import print_report
 NO_EVENT = "none"
 CHUBBY_LUNG_EVENT = "chubby-lung"
 
+# Affects efficiency of Forge of Luminance
+LUMINANCE_BELTS_PER_ARRAY = 2
+LUMINANCE_CELLS_PER_BELT = 5
 
 def optimize(
     all_materials,
@@ -156,6 +159,18 @@ def main() -> None:
         type=float,
         default=2500.0,
         help="'-t mixed' only: W target for the Prosperity Points excess-power goal.",
+    )
+    parser.add_argument(
+        "-L",
+        "--allow-forge-of-luminance",
+        action="store_true",
+        help="Enable the Forge of Luminance (needed for all 1.7 deliverables)"
+    )
+    parser.add_argument(
+        "-z",
+        "--enable-nwez-rebuilding-goals",
+        action="store_true",
+        help="Enable the North Wuling Exclusion Zone Rebuilding goal from 1.7 (30/min CuPKG Luminarite Component, 30/min CuPKG Heavy IC, 60/min Lucidolite Energy Brick)"
     )
     args = parser.parse_args()
     PMIN = "/min"
@@ -308,6 +323,13 @@ def main() -> None:
     HumidENV = Material(name="Humid ENV", tags=VIRTUAL)
     AcridENV = Material(name="Acrid ENV", tags=VIRTUAL)
     XiraniteENV = Material(name="Xiranite ENV", tags=VIRTUAL)
+
+    SingleArray = Material(name="Pre-Stack Array", tags=VIRTUAL)
+    TNArrayUntyped = [None] + [Material(name=f"T{i} Array (untyped)", tags=VIRTUAL) for i in range(1, 5)]
+    TNArrayLight = [None] + [Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)]
+    TNArrayDark = [None] + [Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)]
+    TNArrayEq = [None] + [None, Material(name="E-Array T2", tags=VIRTUAL), None, Material(name="E-Array T4", tags=VIRTUAL)]
+
     all_recipes = []
     all_recipes.append(
         Recipe(
@@ -322,6 +344,29 @@ def main() -> None:
             max_multiples=1,
         )
     )
+
+    # Array stacking mechanics
+    for i in range(1, 5):
+        all_recipes.append(
+            Recipe(expression = TNArrayUntyped[i] - SingleArray * i,
+            name=f"Commit to stacking {i}x")
+        )
+        all_recipes.append(
+            Recipe(expression = TNArrayLight[i] - TNArrayUntyped[i],
+            name=f"Commit to typing T{i} as L"
+            )
+        )
+        all_recipes.append(
+            Recipe(expression = TNArrayDark[i] - TNArrayUntyped[i],
+            name=f"Commit to typing T{i} as D"
+            )
+        )
+    for i in range(2, 5, 2):
+        all_recipes.append(
+            Recipe(expression = TNArrayEq[i] - TNArrayUntyped[i],
+            name=f"Commit to typing T{i} as E"
+            )
+        )
 
     def std_building(building_name, power):
         def make_recipe(
