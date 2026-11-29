@@ -736,9 +736,9 @@ def main() -> None:
         std_luminance(6 * Xiragen, SingleArray, integer_only=True)
         # Optimized stacking in diagonal shape
         for i in range(1, 4):
-            std_luminance_bipolar(2 * i * 6 Xiragen, TNArrayUntyped[2] * 2 + (i - 1) * TNArrayUntyped[4])
-            std_luminance_both((2 * i + 2) * 6 * Xiragen, TNArrayUntyped[2] + i * TNArrayUntyped[4])
-            std_luminance_both((2 * i + 4) * 6 * Xiragen, (i + 1) * TNArrayUntyped[4])
+            std_luminance_bipolar(2 * i * 6 * Xiragen, TNArrayUntyped[2] * 2 + (i - 1) * TNArrayUntyped[4], integer_only=True)
+            std_luminance_both((2 * i + 2) * 6 * Xiragen, TNArrayUntyped[2] + i * TNArrayUntyped[4], integer_only=True)
+            std_luminance_both((2 * i + 4) * 6 * Xiragen, (i + 1) * TNArrayUntyped[4], integer_only=True)
         # Illuminate Xiranite/Cuprium
         for i in range(5):
             if TNArrayLight[i] is not None:
@@ -787,9 +787,11 @@ def main() -> None:
             std_sell_part(sellable, sell_value, max_multiples = max_monotype_before_penalty / base_price_wsb)
             # Multiple penalty bands
             for i in range(1, 20):
-                penalty_sell_value = sell_value * 0.8 ** i
+                penalty_mul = 0.8 ** i
+                penalty_sell_value = sell_value * penalty_mul
+                penalty_sell_wsb = base_price_wsb * penalty_mul
                 penalty_max_earned = args.dollar_goal * 0.1
-                std_sell_part(sellable, penalty_sell_value, max_multiples = penalty_max_earned / penalty_sell_value)
+                std_sell_part(sellable, penalty_sell_value, max_multiples = penalty_max_earned / penalty_sell_wsb)
 
     std_sell(Xiranite, WulingStockBill)
     std_sell(CupriumPart, WulingStockBill)
