@@ -13,7 +13,7 @@ NO_EVENT = "none"
 CHUBBY_LUNG_EVENT = "chubby-lung"
 
 # Affects efficiency of Forge of Luminance
-LUMINANCE_BELTS_PER_ARRAY = 2
+LUMINANCE_BELTS_PER_ARRAY = 5
 LUMINANCE_CELLS_PER_BELT = 5
 
 def calculate_array_efficiency() -> tuple[list[float | None], list[float | None]]:
