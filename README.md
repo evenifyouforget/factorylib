@@ -44,3 +44,24 @@ uv run pytest
 If `dot` isn't installed, `--diagram PATH` still writes the raw `.dot` source instead of a rendered image -- open it in any online Graphviz viewer, or rerun once `dot` is installed to render it properly.
 
 When running from a source checkout (not a wheel install), the CLI also writes this diagram by default to `output/wuling-diagram.png` (gitignored) unless `--diagram PATH` or `--no-diagram` says otherwise.
+
+## Example usage
+
+Show the help text:
+
+```sh
+uv run python3 -m factorylib.endfield -h
+```
+
+Calculate max $/min in the default scenario and output to stdout:
+
+```sh
+uv run python3 -m factorylib.endfield
+```
+
+Calculate a certain scenario, save the plan, and produce a graph:
+
+```sh
+mkdir output
+uv run python3 -m factorylib.endfield -f -t mixed -o output/wuling.gv > output/wuling.txt
+```
