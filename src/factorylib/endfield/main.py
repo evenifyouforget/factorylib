@@ -523,6 +523,9 @@ def main() -> None:
     std_fit(30 * Cuprium, 30 * CupriumPart)
     std_fit(30 * Hetonite, 6 * HetonitePart)
     std_fit(30 * Pyrrolite, 6 * PyrrolitePart)
+    std_fit(30 * LCuprium, 30 * LCupriumPart)
+    std_fit(30 * TCuprium, 30 * TCupriumPart)
+    std_fit(30 * Lucidolite, 30 * LucidolitePart)
     if args.event == CHUBBY_LUNG_EVENT:
         std_refine(30 * ProtoXiranCuprium, 6 * ProtoXiranCupriumPart)
     std_mould = std_building("Moulding Unit", 10)
@@ -601,6 +604,10 @@ def main() -> None:
     std_pack(30 * Xiranite + 90 * DenseOriginiumPowder, 6 * LCWulingBattery)
     std_pack(30 * Xircon + 120 * DenseOriginiumPowder, 6 * SCWulingBattery)
     std_pack(30 * CupriumCanister + 30 * Xiranite, 60 * SeparatorCore)
+    std_pack(60 * LCupriumPart + 30 * Luminarite, 30 * CuPKGLuminariteComponent)
+    std_pack(90 * TCupriumPart + 12 * HeavyXiranite, 30 * CuPKGHeavyIC)
+    std_pack(30 * LucidolitePart + 30 * DenseOriginiumPowder, 30 * LucidoliteEnergyBrick)
+    std_pack(30 * Equiranite + 120 * DenseOriginiumPowder, 6 * HCWulingBattery)
     if args.event == CHUBBY_LUNG_EVENT:
         std_pack(120 * CupriumPart + 30 * Xiranite, 30 * ProtoCupriumFrame)
         std_pack(
@@ -660,6 +667,11 @@ def main() -> None:
     )
     std_purify(120 * InertXirconEffluent, 30 * XirconEffluent + 30 * Water)
     std_purify(120 * CupriumSolution, 30 * HetoniteSolution + 30 * Acid)
+    std_purify(60 * TurbidLucidoliteGas + 60 * SeparatorCore, 60 * CleanLucidoliteGas)
+    std_forge_of_eq = std_building("Forge of Equilibrium", 50)
+    std_forge_of_eq(60 * Equiranite + 60 * Equiprium, 30 * Lucidolite)
+    std_forge_of_eq(30 * Luminarite + 30 * Turbidarite, 12 * HeavyXiranite)
+    std_forge_of_eq(60 * LCuprium + 60 * TCuprium, 30 * Hetonite)
     std_lg_transmute = std_building("Fluid-Gas Transmuting Unit", 50)
 
     def std_lg_transmute_pair(lside, gside):
@@ -683,11 +695,17 @@ def main() -> None:
     std_sg_transmute_pair(60 * Cuprium, 30 * CupriumGas)
     std_sg_transmute_pair(30 * Hetonite, 60 * HetoniteGas)
     std_sg_transmute_pair(30 * Pyrrolite, 30 * PyrroliteGas)
+    std_sg_transmute_pair(60 * Lucidolite, 60 * CleanLucidoliteGas)
+    std_sg_transmute_pair(60 * Equiprium, 30 * EquipriumGas)
+    std_sg_transmute_pair(60 * Equiranite, 30 * Equiragen)
     if args.event == CHUBBY_LUNG_EVENT:
         std_sg_transmute_pair(30 * ProtoXiranCuprium, 30 * ProtoXiranCupriumGas)
     std_gas_reactor = std_building("Gas Reactor Globe", 50)
     std_gas_reactor(
         60 * HetoniteGas + 30 * Xiragen, 30 * PyrroliteGas, integer_inputs=AcridENV
+    )
+    std_gas_reactor(
+        30 * EquipriumGas + 30 * Equiragen, 30 * CleanLucidoliteGas + 30 * TurbidLucidoliteGas
     )
     if args.event == CHUBBY_LUNG_EVENT:
         std_gas_reactor(
@@ -721,6 +739,44 @@ def main() -> None:
             std_luminance_bipolar(2 * i * 6 Xiragen, TNArrayUntyped[2] * 2 + (i - 1) * TNArrayUntyped[4])
             std_luminance_both((2 * i + 2) * 6 * Xiragen, TNArrayUntyped[2] + i * TNArrayUntyped[4])
             std_luminance_both((2 * i + 4) * 6 * Xiragen, (i + 1) * TNArrayUntyped[4])
+        # Illuminate Xiranite/Cuprium
+        for i in range(5):
+            if TNArrayLight[i] is not None:
+                std_light = std_building(f"T{i} L-Array", 0)
+                std_light(
+                    30 * Xiranite,
+                    30 * Xiranite + 30 * array_efficiency_light_dark[i] * (Luminarite - Xiranite),
+                    integer_inputs=TNBeltLight[i]
+                    )
+                std_light(
+                    30 * Cuprium,
+                    30 * Cuprium + 30 * array_efficiency_light_dark[i] * (LCuprium - Cuprium),
+                    integer_inputs=TNBeltLight[i]
+                    )
+            if TNArrayDark[i] is not None:
+                std_dark = std_building(f"T{i} T-Array", 0)
+                std_dark(
+                    30 * Xiranite,
+                    30 * Xiranite + 30 * array_efficiency_light_dark[i] * (Turbidarite - Xiranite),
+                    integer_inputs=TNBeltDark[i]
+                    )
+                std_dark(
+                    30 * Cuprium,
+                    30 * Cuprium + 30 * array_efficiency_light_dark[i] * (TCuprium - Cuprium),
+                    integer_inputs=TNBeltDark[i]
+                    )
+            if TNArrayEq[i] is not None:
+                std_eq = std_building(f"T{i} E-Array", 0)
+                std_eq(
+                    30 * Xiranite,
+                    30 * Xiranite + 30 * array_efficiency_eq[i] * (Equiranite - Xiranite),
+                    integer_inputs=TNBeltEq[i]
+                    )
+                std_eq(
+                    30 * Cuprium,
+                    30 * Cuprium + 30 * array_efficiency_eq[i] * (Equiprium - Cuprium),
+                    integer_inputs=TNBeltEq[i]
+                    )
 
     std_sell = std_building("Sell", 0)
     if args.enable_sellable_diversity_penalty:
@@ -855,6 +911,11 @@ def main() -> None:
         # can't sell anyway), or some unused starting solids, or with a
         # single planting loop (30/min), or sandleaf + sandleaf powder +
         # carbon + carbon powder gives you 4 different solids
+        if args.enable_nwez_rebuilding_goals:
+            std_rebuild = std_building("North Wuling EZ Rebuilding: Deliver to Depot", 0)
+            RebuildingPoint = Material(name=f"North Wuling EZ Rebuilding Point", unit=PMIN, tags=VIRTUAL)
+            std_rebuild(30 * CuPKGLuminariteComponent + 30 * CuPKGHeavyIC + 60 * LucidoliteEnergyBrick, 20 * RebuildingPoint)
+            pp_nonzero_with_limit(RebuildingPoint, 15, 20, 200)
     optimize(
         set(),
         all_recipes,
