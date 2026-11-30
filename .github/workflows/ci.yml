@@ -28,7 +28,18 @@ jobs:
       # from the OS package manager. Without this, every test exercising
       # factorylib.diagram's real rendering path fails with
       # graphviz.backend.execute.ExecutableNotFound.
-      - run: sudo apt-get update && sudo apt-get install -y graphviz
+      #
+      # factorylib.diagram renders with the `sfdp` layout engine. Newer Ubuntu
+      # releases (e.g. 26.04, now ubuntu-latest) ship the neato/sfdp layouts in
+      # a separate package, libgvplugin-neato-layout<N>, that the `graphviz`
+      # package does not pull in, so `dot -Ksfdp` fails with 'There is no layout
+      # engine support for "sfdp"'. Install it when it exists (older releases
+      # bundle it in libgvc6 and have no such package), then smoke-test sfdp.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz $(apt-cache search --names-only '^libgvplugin-neato-layout[0-9]*$' | cut -d' ' -f1)
+          sudo dot -c
+          echo 'digraph{a->b}' | dot -Ksfdp -Tpdf -o /dev/null
       - run: pip install -e ".[dev]"
       - run: pytest
       - uses: codecov/codecov-action@v4
