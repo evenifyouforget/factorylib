@@ -383,7 +383,7 @@ def main() -> None:
         Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)
     ]
     TNArrayDark = [None] + [
-        Material(name=f"L-Array T{i}", tags=VIRTUAL) for i in range(1, 5)
+        Material(name=f"D-Array T{i}", tags=VIRTUAL) for i in range(1, 5)
     ]
     TNArrayEq = [None] + [
         None,
