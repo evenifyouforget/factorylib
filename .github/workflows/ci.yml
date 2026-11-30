@@ -28,7 +28,14 @@ jobs:
       # from the OS package manager. Without this, every test exercising
       # factorylib.diagram's real rendering path fails with
       # graphviz.backend.execute.ExecutableNotFound.
+      #
+      # The layout engines other than `dot` (sfdp, used by factorylib.diagram)
+      # live in plugins that Graphviz discovers via a generated config file.
+      # If that file is stale or missing on the runner image, `dot` reports
+      # 'There is no layout engine support for "sfdp"'. `dot -c` regenerates it.
       - run: sudo apt-get update && sudo apt-get install -y graphviz
+      - run: sudo dot -c
+      - run: dot -Ksfdp -V && echo 'digraph{a->b}' | dot -Ksfdp -Tpdf -o /dev/null
       - run: pip install -e ".[dev]"
       - run: pytest
       - uses: codecov/codecov-action@v4
