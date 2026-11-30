@@ -38,9 +38,11 @@ uv run pytest
 
 1. `uv sync --extra diagram` (or `pip install -e ".[diagram]"`) installs the Python `graphviz` package -- a thin wrapper around the `dot` command, not the renderer itself.
 2. The actual Graphviz binaries (providing the `dot` executable) aren't distributed on PyPI at all, so they must be installed separately via your OS package manager:
-   - Debian/Ubuntu: `apt-get install graphviz`
+   - Debian/Ubuntu: `apt-get install graphviz`. Newer releases (for example Ubuntu 26.04) ship the layout engines in separate packages: the diagram uses the `sfdp` layout, so also install `libgvplugin-neato-layout8` (the exact name can differ by release; `apt-cache search libgvplugin-neato-layout` finds it). Without it rendering fails with `There is no layout engine support for "sfdp"`.
    - macOS: `brew install graphviz`
    - Windows: `choco install graphviz`
+
+   To check that the install includes the needed layout engine, this should exit without an error: `echo 'digraph{a->b}' | dot -Ksfdp -Tpdf -o /dev/null`
 
 If `dot` isn't installed, `--diagram PATH` still writes the raw `.dot` source instead of a rendered image -- open it in any online Graphviz viewer, or rerun once `dot` is installed to render it properly.
 
