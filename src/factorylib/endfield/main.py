@@ -403,7 +403,7 @@ def main() -> None:
         (
             None
             if TNArrayDark[i] is None
-            else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)
+            else Material(name=f"Belt in D-Array T{i}", tags=VIRTUAL)
         )
         for i in range(5)
     ]
@@ -411,7 +411,7 @@ def main() -> None:
         (
             None
             if TNArrayEq[i] is None
-            else Material(name=f"Belt in L-Array T{i}", tags=VIRTUAL)
+            else Material(name=f"Belt in E-Array T{i}", tags=VIRTUAL)
         )
         for i in range(5)
     ]
