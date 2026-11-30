@@ -35,7 +35,17 @@ jobs:
       # 'There is no layout engine support for "sfdp"'. `dot -c` regenerates it.
       - run: sudo apt-get update && sudo apt-get install -y graphviz
       - run: sudo dot -c
-      - run: dot -Ksfdp -V && echo 'digraph{a->b}' | dot -Ksfdp -Tpdf -o /dev/null
+      - name: graphviz diagnostics
+        run: |
+          set +e
+          echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
+          dot -c; dot -v -Ksfdp -V 2>&1 | head -20
+          echo "--- with LD_LIBRARY_PATH unset"
+          env -u LD_LIBRARY_PATH dot -Ksfdp -V; echo 'digraph{a->b}' | env -u LD_LIBRARY_PATH dot -Ksfdp -Tpdf -o /dev/null && echo SFDP_OK_WITHOUT_LDPATH
+          echo "--- plugin deps"
+          ldd /usr/lib/x86_64-linux-gnu/graphviz/libgvplugin_neato_layout.so.6 | head -20
+          ls /usr/lib/x86_64-linux-gnu/graphviz/
+          cat /usr/lib/x86_64-linux-gnu/graphviz/config6* | head
       - run: pip install -e ".[dev]"
       - run: pytest
       - uses: codecov/codecov-action@v4
