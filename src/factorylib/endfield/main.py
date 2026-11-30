@@ -439,35 +439,35 @@ def main() -> None:
             Recipe(
                 expression=TNArrayUntyped[i] - SingleArray * i,
                 name=f"Commit to stacking {i}x",
-                integer_only=True
+                integer_only=True,
             )
         )
         all_recipes.append(
             Recipe(
                 expression=TNArrayLight[i] - TNArrayUntyped[i],
                 name=f"Commit to typing T{i} as L",
-                integer_only=True
+                integer_only=True,
             )
         )
         all_recipes.append(
             Recipe(
                 expression=TNArrayDark[i] - TNArrayUntyped[i],
                 name=f"Commit to typing T{i} as D",
-                integer_only=True
+                integer_only=True,
             )
         )
         all_recipes.append(
             Recipe(
                 expression=TNBeltLight[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayLight[i],
                 name=f"Add belt capacity to L-Array T{i}",
-                integer_only=True
+                integer_only=True,
             )
         )
         all_recipes.append(
             Recipe(
                 expression=TNBeltDark[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayDark[i],
                 name=f"Add belt capacity to T-Array T{i}",
-                integer_only=True
+                integer_only=True,
             )
         )
     for i in range(2, 5, 2):
@@ -475,14 +475,14 @@ def main() -> None:
             Recipe(
                 expression=TNArrayEq[i] - TNArrayUntyped[i],
                 name=f"Commit to typing T{i} as E",
-                integer_only=True
+                integer_only=True,
             )
         )
         all_recipes.append(
             Recipe(
                 expression=TNBeltEq[i] * LUMINANCE_BELTS_PER_ARRAY - TNArrayEq[i],
                 name=f"Add belt capacity to E-Array T{i}",
-                integer_only=True
+                integer_only=True,
             )
         )
 
