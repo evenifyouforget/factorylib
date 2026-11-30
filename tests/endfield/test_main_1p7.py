@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import shlex
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,7 @@ MIXED_1P7 = ["-t", "mixed", *SUPPLY_1P7, "-M", "16", "-L"]
 README_SELLABLE_GOLDEN = 5294.577230000028
 MIXED_L_GOLDEN = 20002.910068430203
 MIXED_L_QUOTA_GOLDEN = 20078.3533875915
+MIXED_L_QUOTA_MAX_GOLDEN = 39640.71823835524
 MIXED_L_DIVERSITY_GOLDEN = 19592.17063350892
 README_GUIDE_GOLDEN = 19382.085670980054
 
@@ -42,6 +44,19 @@ def _run_main(argv, capsys):
     finally:
         sys.argv = old_argv
     return capsys.readouterr().out
+
+
+def quota_multiples(report: str) -> float | None:
+    """Multiples of the NWEZ depot recipe in the "Recipes Used" list (None
+    if absent). Printed as "1/10" or "[1/10 = 0.1]" depending on the mode."""
+    match = re.search(
+        rf"^- (?:\[(\S+) = [^\]]+\]|(\S+)) multiples of {re.escape(QUOTA_RECIPE)}",
+        report,
+        re.M,
+    )
+    if match is None:
+        return None
+    return float(Fraction(match.group(1) or match.group(2)))
 
 
 def _score(output: str) -> float:
@@ -109,9 +124,18 @@ def test_mixed_with_forge_of_luminance_golden_objective(capsys):
 
 
 def test_nwez_rebuilding_goal_golden_objective_and_recipe_used(capsys):
-    output = _run_main([*MIXED_1P7, "-z"], capsys)
+    output = _run_main([*MIXED_1P7, "-z", "nonzero"], capsys)
     assert _score(output) == pytest.approx(MIXED_L_QUOTA_GOLDEN)
     assert QUOTA_RECIPE in output
+
+
+def test_nwez_max_mode_delivers_the_full_quota(capsys):
+    """ "-z max" rewards every delivery linearly, so the depot recipe runs
+    at its cap of 1 multiple (the full 30/30/60 per minute) instead of the
+    token amount "-z nonzero" settles for."""
+    output = _run_main([*MIXED_1P7, "-z", "max"], capsys)
+    assert _score(output) == pytest.approx(MIXED_L_QUOTA_MAX_GOLDEN)
+    assert quota_multiples(output) == pytest.approx(1.0)
 
 
 def test_sellable_diversity_penalty_costs_score(capsys):
@@ -122,7 +146,7 @@ def test_sellable_diversity_penalty_costs_score(capsys):
 
 
 def test_readme_guide_command_golden_objective(capsys):
-    argv = ["-f", *MIXED_1P7, "-D", "2400", "-P", "11000", "-z", "-d"]
+    argv = ["-f", *MIXED_1P7, "-D", "2400", "-P", "11000", "-z", "nonzero", "-d"]
     output = _run_main(argv, capsys)
     assert _score(output) == pytest.approx(README_GUIDE_GOLDEN)
     assert QUOTA_RECIPE in output
