@@ -77,7 +77,7 @@ mkdir -p output
 uv run python3 -m factorylib.endfield -f -t mixed -o output/wuling.gv > output/wuling.txt
 ```
 
-Run max $/min for 1.7: (need $1716/min to fully supply outposts, this makes $4733/min)
+Run max $/min for 1.7: (need $1716/min to fully supply outposts, this makes about $5294.58/min)
 
 ```sh
 mkdir -p output
