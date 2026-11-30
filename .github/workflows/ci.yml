@@ -22,26 +22,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The graphviz PyPI package (installed below via ".[dev]") is only a
-      # thin Python wrapper -- it shells out to the actual Graphviz `dot`
-      # executable, which isn't distributed on PyPI at all and must come
-      # from the OS package manager. Without this, every test exercising
-      # factorylib.diagram's real rendering path fails with
-      # graphviz.backend.execute.ExecutableNotFound.
-      #
-      # The layout engines other than `dot` (sfdp, used by factorylib.diagram)
-      # live in plugins that Graphviz discovers via a generated config file.
-      # If that file is stale or missing on the runner image, `dot` reports
-      # 'There is no layout engine support for "sfdp"'. `dot -c` regenerates it.
-      - run: sudo apt-get update && sudo apt-get install -y graphviz
-      - run: sudo dot -c
-      - name: graphviz diagnostics
-        run: |
-          cat /etc/os-release | head -2
-          apt-cache search graphviz; apt-cache search gvplugin; apt-cache search libgvc
-          apt-cache depends graphviz | head -30
-          apt-cache search layout | rg -i "neato|sfdp|gvc|graph" 
-          dpkg -S /usr/lib/x86_64-linux-gnu/graphviz/libgvplugin_dot_layout.so.8
       - run: pip install -e ".[dev]"
       - run: pytest
       - uses: codecov/codecov-action@v4
