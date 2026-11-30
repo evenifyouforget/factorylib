@@ -192,8 +192,9 @@ def main() -> None:
     )
     parser.add_argument(
         "-z",
-        "--enable-nwez-rebuilding-goals",
-        action="store_true",
+        "--nwez-rebuilding-goals",
+        choices=["off", "nonzero", "max"],
+        default="off",
         help="Enable the North Wuling Exclusion Zone Rebuilding goal from 1.7 "
         "(30/min CuPKG Luminarite Component, 30/min CuPKG Heavy IC, "
         "60/min Lucidolite Energy Brick)",
@@ -1006,7 +1007,7 @@ def main() -> None:
         # can't sell anyway), or some unused starting solids, or with a
         # single planting loop (30/min), or sandleaf + sandleaf powder +
         # carbon + carbon powder gives you 4 different solids
-        if args.enable_nwez_rebuilding_goals:
+        if args.nwez_rebuilding_goals != "off":
             std_rebuild = std_building(
                 "North Wuling EZ Rebuilding: Deliver to Depot", 0
             )
@@ -1019,7 +1020,10 @@ def main() -> None:
                 + 60 * LucidoliteEnergyBrick,
                 20 * RebuildingPoint,
             )
-            pp_nonzero_with_limit(RebuildingPoint, 15, 20, 200)
+            if args.nwez_rebuilding_goals == "max":
+                std_rebuild(RebuildingPoint, 1000 * PerformancePoint, max_multiples=20)
+            else:
+                pp_nonzero_with_limit(RebuildingPoint, 15, 20, 200)
     optimize(
         set(),
         all_recipes,

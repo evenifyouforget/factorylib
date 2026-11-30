@@ -74,9 +74,10 @@ mkdir -p output
 uv run python3 -m factorylib.endfield -O 600 -F 120 -C 600 -I 540 -X 340 -T 12 -M 16 -L -o output/wuling_1p7.gv > output/wuling_1p7.txt
 ```
 
-Make a subjectively easy to follow guide for 1.7:
+Make a subjectively easy to follow guide for 1.7 (normal version + max NWEZ quota version):
 
 ```sh
 mkdir -p output
-uv run python3 -m factorylib.endfield -f -t mixed -D 2400 -P 11000 -O 600 -F 120 -C 600 -I 540 -X 250 -M 16 -L -z -d -o output/wuling_1p7_guide.gv > output/wuling_1p7_guide.txt
+uv run python3 -m factorylib.endfield -f -t mixed -D 2400 -P 11000 -O 600 -F 120 -C 600 -I 540 -X 250 -M 16 -L -z nonzero -d -o output/wuling_1p7_guide.gv > output/wuling_1p7_guide.txt
+uv run python3 -m factorylib.endfield -f -t mixed -D 2400 -P 11000 -O 600 -F 120 -C 600 -I 540 -X 250 -M 16 -L -z max -d -o output/wuling_1p7_nwez.gv > output/wuling_1p7_nwez.txt
 ```
