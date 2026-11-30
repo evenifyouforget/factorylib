@@ -131,6 +131,12 @@ class MaterialExpression:
     def __neg__(self) -> MaterialExpression:
         return self * -1
 
+    def count(self, other: Material):
+        """
+        Count how many multiples of a material appear in this expression.
+        """
+        return self.terms().get(other, 0)
+
 
 def _combination(terms: dict["Material", Any]) -> MaterialExpression:
     """Build the canonical MaterialExpression for `terms`: a bare

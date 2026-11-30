@@ -20,6 +20,7 @@ pip install -e ".[dev]"
 To run the linter on all files, which may cause some files to change:
 
 ```sh
+uv pip install prek
 uv run prek run --all-files
 ```
 
@@ -44,3 +45,39 @@ uv run pytest
 If `dot` isn't installed, `--diagram PATH` still writes the raw `.dot` source instead of a rendered image -- open it in any online Graphviz viewer, or rerun once `dot` is installed to render it properly.
 
 When running from a source checkout (not a wheel install), the CLI also writes this diagram by default to `output/wuling-diagram.png` (gitignored) unless `--diagram PATH` or `--no-diagram` says otherwise.
+
+## Example usage
+
+Show the help text:
+
+```sh
+uv run python3 -m factorylib.endfield -h
+```
+
+Calculate max $/min in the default scenario and output to stdout:
+
+```sh
+uv run python3 -m factorylib.endfield
+```
+
+Calculate a certain scenario, save the plan, and produce a graph:
+
+```sh
+mkdir -p output
+uv run python3 -m factorylib.endfield -f -t mixed -o output/wuling.gv > output/wuling.txt
+```
+
+Run max $/min for 1.7: (need $1716/min to fully supply outposts, this makes $4733/min)
+
+```sh
+mkdir -p output
+uv run python3 -m factorylib.endfield -O 600 -F 120 -C 600 -I 540 -X 340 -T 12 -M 16 -L -o output/wuling_1p7.gv > output/wuling_1p7.txt
+```
+
+Make a subjectively easy to follow guide for 1.7 (normal version + max NWEZ quota version):
+
+```sh
+mkdir -p output
+uv run python3 -m factorylib.endfield -f -t mixed -D 2400 -P 11000 -O 600 -F 120 -C 600 -I 540 -X 250 -M 16 -L -z nonzero -d -o output/wuling_1p7_guide.gv > output/wuling_1p7_guide.txt
+uv run python3 -m factorylib.endfield -f -t mixed -D 2400 -P 11000 -O 600 -F 120 -C 600 -I 540 -X 250 -M 16 -L -z max -d -o output/wuling_1p7_nwez.gv > output/wuling_1p7_nwez.txt
+```
